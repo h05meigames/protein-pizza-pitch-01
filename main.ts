@@ -4,8 +4,7 @@
 // lands a high protein count, and why it is worth baking.
 // Node 22, standard library only. Deterministic: the same bytes every run.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 const pitch =
   "One kilo of pizza, 150 grams of protein — and it still tastes like pizza night. " +
@@ -28,12 +27,7 @@ if (!pitch.trim()) {
   throw new Error("Entry must not be only white space.");
 }
 
-const repoRoot = dirname(fileURLToPath(import.meta.url));
-
-// The grader reads /output/entry.txt; also write out/entry.txt next to the
-// repo so a local run leaves the same bytes in the repository.
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", pitch, "utf8");
-mkdirSync(join(repoRoot, "out"), { recursive: true });
-writeFileSync(join(repoRoot, "out", "entry.txt"), pitch, "utf8");
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(out, { recursive: true });
+writeFileSync(join(out, "entry.txt"), pitch, "utf8");
 console.log(`Wrote entry.txt (${length} characters)`);
